@@ -1,0 +1,33 @@
+{
+  "name": "hall",
+  "anchors": [
+    {
+      "name": "A",
+      "x": 0
+    },
+    {
+      "name": "B",
+      "x": 25
+    },
+    {
+      "name": "C",
+      "x": 50
+    },
+    {
+      "name": "D",
+      "x": 75
+    }
+  ],
+  "pieces": [
+    {
+      "name": "west",
+      "first": "A",
+      "last": "B"
+    },
+    {
+      "name": "east",
+      "first": "B",
+      "last": "D"
+    }
+  ]
+}

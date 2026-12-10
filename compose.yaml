@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:18570:8080"
+    volumes:
+      - relief-orders:/work
+volumes:
+  relief-orders:

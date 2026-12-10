@@ -1,0 +1,5 @@
+id,anchor,depth,weight,pass_name
+obsA,A,0,1,main
+obsB,B,2,1,main
+obsC,C,6,1,main
+obsD,D,8,1,main
