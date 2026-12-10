@@ -79,13 +79,21 @@ class TestLayout(Fixture):
         self.assertEqual(inspect_join(None,east)['status'],'missing-piece')
 
     def test_replayed_older_installation_does_not_reactivate_old_plate(self):
-        start = self.apply('west',(0,3,6,8),'older-press')
-        current = self.apply('west',(0,9,6,8),'newer-press')
-        replayed = self.press.shop.install('older-press')
-        self.assertEqual(replayed,start)
-        self.assertNotEqual(replayed,current)
+        start = self.apply('west', (0, 3, 6, 8), 'older-press')
+        current = self.apply('west', (0, 9, 6, 8), 'newer-press')
+        # the displaced order remains readable for history, but a restart/retry
+        # can never reinstall it as the current physical plate
+        self.assertEqual(self.press.shop.get('older-press')['state'], 'superseded')
+        with self.assertRaisesRegex(ValueError, 'superseded'):
+            self.press.shop.install('older-press')
         state = self.press.layout.snapshot('hall')
-        self.assertEqual(state['revision'],current['revision'])
-        self.assertEqual(state['pieces']['west']['job'],'newer-press')
-        self.assertEqual(state['pieces']['west']['tool'][1]['depth'],9)
-        self.assertEqual(len(self.press.layout.history('hall','west')),2)
+        self.assertEqual(state['revision'], current['revision'])
+        self.assertEqual(state['pieces']['west']['job'], 'newer-press')
+        self.assertEqual(state['pieces']['west']['tool'][1]['depth'], 9)
+        history = self.press.layout.history('hall', 'west')
+        self.assertEqual(len(history), 2)
+        self.assertEqual([row['job'] for row in history], ['newer-press', 'older-press'])
+        # replaying the order that is still current stays idempotent
+        replay = self.press.shop.install('newer-press')
+        self.assertEqual({key: replay[key] for key in ('route', 'piece', 'revision', 'job')},
+                         {key: current[key] for key in ('route', 'piece', 'revision', 'job')})
